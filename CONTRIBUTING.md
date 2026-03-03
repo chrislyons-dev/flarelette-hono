@@ -17,8 +17,8 @@ Thank you for your interest in contributing to Flarelette-Hono! This document pr
 
 ### Prerequisites
 
-- Node.js 18+ or Bun 1.0+
-- pnpm (recommended) or npm
+- Node.js 18+
+- npm
 - Cloudflare account (for testing)
 - Git
 
@@ -30,16 +30,16 @@ git clone https://github.com/chrislyons-dev/flarelette-hono.git
 cd flarelette-hono
 
 # Install dependencies
-pnpm install
+npm install
 
 # Run tests
-pnpm test
+npm test
 
 # Type check
-pnpm typecheck
+npm run type-check
 
 # Lint
-pnpm lint
+npm run lint
 ```
 
 ### Project Structure
@@ -89,14 +89,14 @@ function process(data: any): any {
 }
 
 // ✅ Good
-function process(data: unknown): AuthContext {
-  if (!isAuthContext(data)) {
+function process(data: unknown): ParsedPayload {
+  if (!isParsedPayload(data)) {
     throw new TypeError('Invalid data')
   }
   return data
 }
 
-function isAuthContext(value: unknown): value is AuthContext {
+function isParsedPayload(value: unknown): value is ParsedPayload {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -131,7 +131,7 @@ type Result<T, E> =
   | { success: true; value: T }
   | { success: false; error: E }
 
-async function verify(token: string): Promise<Result<AuthContext, string>> {
+async function verify(token: string): Promise<Result<ParsedPayload, string>> {
   try {
     const payload = await jwtVerify(token)
     return { success: true, value: payload }
@@ -150,9 +150,9 @@ async function verify(token: string): Promise<Result<AuthContext, string>> {
 
 ```typescript
 // ✅ Good
-interface AuthContext { }
+interface ParsedPayload { }
 const MAX_TTL_SECONDS = 900
-function verifyToken(token: string): Promise<AuthContext | null>
+function verifyToken(token: string): Promise<ParsedPayload | null>
 ```
 
 ### Code Organization
@@ -273,16 +273,16 @@ describe('authGuard', () => {
 
 ```bash
 # Run all tests
-pnpm test
+npm test
 
 # Watch mode
-pnpm test:watch
+npm run test:watch
 
 # Coverage report
-pnpm test:coverage
+npm run test:coverage
 
 # Type check
-pnpm typecheck
+npm run type-check
 ```
 
 ---
@@ -414,9 +414,9 @@ Add note about 5-minute cache TTL and automatic refresh.
 
 3. **Run checks**
    ```bash
-   pnpm typecheck
-   pnpm lint
-   pnpm test
+   npm run type-check
+   npm run lint
+   npm test
    ```
 
 4. **Commit changes**

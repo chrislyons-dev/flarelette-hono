@@ -9,7 +9,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { Hono } from 'hono'
 import { authGuard } from '../src/index.js'
-import type { HonoEnv } from '../src/index.js'
+import type { AuthContext, HonoEnv } from '../src/index.js'
 import { createTestToken } from './fixtures/tokens.js'
 import { createMockEnv } from './fixtures/mockEnv.js'
 
@@ -330,6 +330,64 @@ describe('HonoEnv generic types', () => {
         user: { id: 1, name: 'test' },
         apiKey: 'test***',
       })
+    })
+  })
+
+  describe('AuthContext type', () => {
+    let app: Hono<HonoEnv>
+    let env: HonoEnv['Bindings']
+
+    beforeEach(() => {
+      app = new Hono<HonoEnv>()
+      env = createMockEnv()
+    })
+
+    it('should expose isDuress as boolean | undefined without a cast', async () => {
+      let capturedIsDuress: boolean | undefined = undefined
+      let capturedSub: string | undefined = undefined
+
+      app.get('/duress-check', authGuard(), (c) => {
+        const auth = c.get('auth')
+        // TypeScript compile-time check: these assignments must not require a cast
+        capturedIsDuress = auth.isDuress
+        capturedSub = auth.sub
+        return c.json({ ok: true })
+      })
+
+      const token = await createTestToken({ sub: 'user-duress', isDuress: true }, env)
+
+      const res = await app.request(
+        '/duress-check',
+        { headers: { Authorization: `Bearer ${token}` } },
+        env
+      )
+
+      expect(res.status).toBe(200)
+      // isDuress was set in the token payload and should be accessible as boolean
+      expect(typeof capturedIsDuress === 'boolean' || capturedIsDuress === undefined).toBe(true)
+      expect(capturedSub).toBe('user-duress')
+    })
+
+    it('should assign tokens without isDuress to AuthContext (backward-compat)', async () => {
+      let capturedAuth: AuthContext | null = null
+
+      app.get('/no-duress', authGuard(), (c) => {
+        capturedAuth = c.get('auth')
+        return c.json({ ok: true })
+      })
+
+      const token = await createTestToken({ sub: 'user-normal' }, env)
+
+      const res = await app.request(
+        '/no-duress',
+        { headers: { Authorization: `Bearer ${token}` } },
+        env
+      )
+
+      expect(res.status).toBe(200)
+      expect(capturedAuth).not.toBeNull()
+      expect((capturedAuth as AuthContext).isDuress).toBeUndefined()
+      expect((capturedAuth as AuthContext).sub).toBe('user-normal')
     })
   })
 

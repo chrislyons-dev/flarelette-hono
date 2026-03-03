@@ -43,7 +43,7 @@
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@chrislyons-dev\archlette
 │  ├─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@chrislyons-dev\archlette\LICENSE
 │  └─ noticeFile: C:\Users\chris\git\flarelette-hono\node_modules\@chrislyons-dev\archlette\NOTICE
-├─ @chrislyons-dev/flarelette-hono@1.0.3
+├─ @chrislyons-dev/flarelette-hono@1.1.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/chrislyons-dev/flarelette-hono
 │  ├─ publisher: Chris Lyons
@@ -55,23 +55,23 @@
 │  ├─ publisher: Chris Lyons
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@chrislyons-dev\flarelette-jwt
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@chrislyons-dev\flarelette-jwt\LICENSE
-├─ @cloudflare/kv-asset-handler@0.4.1
+├─ @cloudflare/kv-asset-handler@0.4.2
 │  ├─ licenses: MIT OR Apache-2.0
 │  ├─ repository: https://github.com/cloudflare/workers-sdk
 │  ├─ publisher: wrangler@cloudflare.com
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@cloudflare\kv-asset-handler
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@cloudflare\kv-asset-handler\README.md
-├─ @cloudflare/unenv-preset@2.7.13
+├─ @cloudflare/unenv-preset@2.10.0
 │  ├─ licenses: MIT OR Apache-2.0
 │  ├─ repository: https://github.com/cloudflare/workers-sdk
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@cloudflare\unenv-preset
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@cloudflare\unenv-preset\README.md
-├─ @cloudflare/workerd-windows-64@1.20251202.0
+├─ @cloudflare/workerd-windows-64@1.20260114.0
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/cloudflare/workerd
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@cloudflare\workerd-windows-64
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@cloudflare\workerd-windows-64\README.md
-├─ @cloudflare/workers-types@4.20251205.0
+├─ @cloudflare/workers-types@4.20260118.0
 │  ├─ licenses: MIT OR Apache-2.0
 │  ├─ repository: https://github.com/cloudflare/workerd
 │  ├─ publisher: Cloudflare Workers DevProd Team
@@ -169,7 +169,12 @@
 │  ├─ publisher: Nicholas C. Zaks
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@humanwhocodes\retry
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@humanwhocodes\retry\LICENSE
-├─ @img/sharp-win32-x64@0.33.5
+├─ @img/colour@1.0.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/lovell/colour
+│  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@img\colour
+│  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@img\colour\LICENSE.md
+├─ @img/sharp-win32-x64@0.34.5
 │  ├─ licenses: Apache-2.0 AND LGPL-3.0-or-later
 │  ├─ repository: https://github.com/lovell/sharp
 │  ├─ publisher: Lovell Fuller
@@ -253,7 +258,7 @@
 │  ├─ repository: https://github.com/pkgjs/parseargs
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@pkgjs\parseargs
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@pkgjs\parseargs\LICENSE
-├─ @poppinss/colors@4.1.5
+├─ @poppinss/colors@4.1.6
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/poppinss/colors
 │  ├─ publisher: virk
@@ -266,7 +271,7 @@
 │  ├─ email: virk@adonisjs.com
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@poppinss\dumper
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@poppinss\dumper\LICENSE.md
-├─ @poppinss/exception@1.2.2
+├─ @poppinss/exception@1.2.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/poppinss/exception
 │  ├─ publisher: Harminder Virk
@@ -291,7 +296,7 @@
 │  ├─ publisher: Ze-Zheng Wu
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@sec-ant\readable-stream
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@sec-ant\readable-stream\LICENSE
-├─ @sindresorhus/is@7.1.1
+├─ @sindresorhus/is@7.2.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/sindresorhus/is
 │  ├─ publisher: Sindre Sorhus
@@ -305,7 +310,7 @@
 │  ├─ email: sindresorhus@gmail.com
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@sindresorhus\merge-streams
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@sindresorhus\merge-streams\license
-├─ @speed-highlight/core@1.2.12
+├─ @speed-highlight/core@1.2.14
 │  ├─ licenses: CC0-1.0
 │  ├─ repository: https://github.com/speed-highlight/core
 │  ├─ publisher: matubu
@@ -458,16 +463,6 @@
 │  ├─ repository: https://github.com/acornjs/acorn-jsx
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\acorn-jsx
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\acorn-jsx\LICENSE
-├─ acorn-walk@8.3.2
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/acornjs/acorn
-│  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\acorn-walk
-│  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\acorn-walk\LICENSE
-├─ acorn@8.14.0
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/acornjs/acorn
-│  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\miniflare\node_modules\acorn
-│  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\miniflare\node_modules\acorn\LICENSE
 ├─ acorn@8.15.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/acornjs/acorn
@@ -617,18 +612,6 @@
 │  ├─ email: dfcreative@gmail.com
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\color-name
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\color-name\LICENSE
-├─ color-string@1.9.1
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/Qix-/color-string
-│  ├─ publisher: Heather Arthur
-│  ├─ email: fayearthur@gmail.com
-│  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\color-string
-│  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\color-string\LICENSE
-├─ color@4.2.3
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/Qix-/color
-│  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\color
-│  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\color\LICENSE
 ├─ colorette@2.0.20
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/jorgebucaran/colorette
@@ -813,13 +796,6 @@
 │  ├─ email: sindresorhus@gmail.com
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\@chrislyons-dev\archlette\node_modules\execa
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\@chrislyons-dev\archlette\node_modules\execa\license
-├─ exit-hook@2.2.1
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/sindresorhus/exit-hook
-│  ├─ publisher: Sindre Sorhus
-│  ├─ email: sindresorhus@gmail.com
-│  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\exit-hook
-│  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\exit-hook\license
 ├─ expect-type@1.2.2
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/mmkal/expect-type
@@ -950,13 +926,6 @@
 │  ├─ email: team@gulpjs.com
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\glob-parent
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\glob-parent\LICENSE
-├─ glob-to-regexp@0.4.1
-│  ├─ licenses: BSD-2-Clause
-│  ├─ repository: https://github.com/fitzgen/glob-to-regexp
-│  ├─ publisher: Nick Fitzgerald
-│  ├─ email: fitzgen@gmail.com
-│  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\glob-to-regexp
-│  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\glob-to-regexp\README.md
 ├─ glob@10.5.0
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/isaacs/node-glob
@@ -1031,7 +1000,7 @@
 │  ├─ publisher: maou-shonen
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\hono-pino
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\hono-pino\LICENSE
-├─ hono@4.10.7
+├─ hono@4.11.4
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/honojs/hono
 │  ├─ publisher: Yusuke Wada
@@ -1083,12 +1052,6 @@
 │  ├─ email: jensyt@gmail.com
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\imurmurhash
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\imurmurhash\README.md
-├─ is-arrayish@0.3.4
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/qix-/node-is-arrayish
-│  ├─ publisher: Qix
-│  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\is-arrayish
-│  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\is-arrayish\LICENSE
 ├─ is-core-module@2.16.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/inspect-js/is-core-module
@@ -1336,14 +1299,7 @@
 │  ├─ publisher: Jon Schlinkert
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\micromatch
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\micromatch\LICENSE
-├─ mime@3.0.0
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/broofa/mime
-│  ├─ publisher: Robert Kieffer
-│  ├─ email: robert@broofa.com
-│  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\mime
-│  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\mime\LICENSE
-├─ miniflare@4.20251202.1
+├─ miniflare@4.20260114.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/cloudflare/workers-sdk
 │  ├─ publisher: MrBBot
@@ -1740,7 +1696,7 @@
 │  ├─ publisher: GitHub Inc.
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\semver
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\semver\LICENSE
-├─ sharp@0.33.5
+├─ sharp@0.34.5
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/lovell/sharp
 │  ├─ publisher: Lovell Fuller
@@ -1775,12 +1731,6 @@
 │  ├─ email: ben@npmjs.com
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\signal-exit
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\signal-exit\LICENSE.txt
-├─ simple-swizzle@0.2.4
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/qix-/node-simple-swizzle
-│  ├─ publisher: Qix
-│  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\simple-swizzle
-│  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\simple-swizzle\LICENSE
 ├─ slash@5.1.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/sindresorhus/slash
@@ -1879,11 +1829,6 @@
 │  ├─ repository: https://github.com/unjs/std-env
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\std-env
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\std-env\LICENCE
-├─ stoppable@1.1.0
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/hunterloftis/stoppable
-│  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\stoppable
-│  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\stoppable\LICENSE
 ├─ string-width@4.2.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/sindresorhus/string-width
@@ -2088,12 +2033,12 @@
 │  ├─ publisher: Jon Schlinkert
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\word-wrap
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\word-wrap\LICENSE
-├─ workerd@1.20251202.0
+├─ workerd@1.20260114.0
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/cloudflare/workerd
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\workerd
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\workerd\README.md
-├─ wrangler@4.53.0
+├─ wrangler@4.59.2
 │  ├─ licenses: MIT OR Apache-2.0
 │  ├─ repository: https://github.com/cloudflare/workers-sdk
 │  ├─ publisher: wrangler@cloudflare.com
@@ -2162,11 +2107,11 @@
 │  ├─ email: virk@adonisjs.com
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\youch
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\youch\LICENSE.md
-├─ zod@3.22.3
+├─ zod@3.25.76
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/colinhacks/zod
 │  ├─ publisher: Colin McDonnell
-│  ├─ email: colin@colinhacks.com
+│  ├─ email: zod@colinhacks.com
 │  ├─ path: C:\Users\chris\git\flarelette-hono\node_modules\zod
 │  └─ licenseFile: C:\Users\chris\git\flarelette-hono\node_modules\zod\LICENSE
 └─ zod@4.1.12

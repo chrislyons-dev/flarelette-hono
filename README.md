@@ -46,7 +46,7 @@ Everything else (routing, error handling, request/response, middleware chaining)
 
 ## Features
 
-- **Framework-native**: integrates seamlessly with [Hono](https://hono.dev) on Cloudflare Workers
+- **Framework-native**: designed for Hono's middleware system on Cloudflare Workers
 - **JWT middleware**: declarative `authGuard(policy)` for route protection
 - **Explicit configuration**: `authGuardWithConfig()` for testing and multi-tenant scenarios
 - **Role/permission policies**: simple fluent builder (`policy().rolesAny().needAll()`)
@@ -129,7 +129,7 @@ app.get('/reports', authGuard(analystPolicy), async (c) => {
 })
 ```
 
-See [API Design](docs/api-design.md) for complete policy builder reference.
+See [Policy Builder](docs/design/api-design.md#policy-builder) for all builder methods and combining role and permission checks.
 
 ### 5. Input Validation (Required for Security)
 
@@ -168,7 +168,7 @@ app.post(
 )
 ```
 
-**See [Input Validation Guide](docs/validation.md) for complete security best practices.**
+**See [Input Validation Guide](docs/guides/validation.md) for complete security best practices.**
 
 ### 6. Structured Logging (Optional, Recommended for Production)
 
@@ -214,7 +214,7 @@ app.post('/calculate', async (c) => {
 }
 ```
 
-**See [Structured Logging Guide](docs/logging.md) for ADR-0013 standards and best practices.**
+**See [Structured Logging Guide](docs/guides/logging.md) for ADR-0013 standards and best practices.**
 
 ### 7. Test Your Setup
 
@@ -252,7 +252,7 @@ JWT_AUD = "bond-math.api"
 
 ---
 
-## Explicit Configuration (New!)
+## Explicit Configuration
 
 The traditional `authGuard()` middleware reads JWT configuration from environment variables (`JWT_ISS`, `JWT_AUD`, `JWT_SECRET_NAME`, etc.). This works well for most cases but can be challenging for:
 
@@ -274,7 +274,7 @@ const config = createHS512Config(
   }
 )
 
-// Use in middleware (no environment variables needed!)
+// Configuration is passed explicitly — no environment variables required
 app.get('/protected', authGuardWithConfig(config), async (c) => {
   const auth = c.get('auth')
   return c.json({ user: auth.sub })
@@ -341,7 +341,7 @@ const res = await app.request('/protected', {
 - **Environment-based (`authGuard`)**: Production deployments, standard Workers with env vars
 - **Explicit config (`authGuardWithConfig`)**: Testing, multi-tenant apps, development, avoiding global state
 
-Both approaches are fully supported and can be mixed in the same application!
+Both approaches can be used in the same application — different routes can use different configurations.
 
 ---
 
@@ -421,7 +421,7 @@ JWT_AUD = "bond-math.api"
 JWT_JWKS_SERVICE_NAME = "GATEWAY"
 ```
 
-**See [Configuration Guide](docs/getting-started/configuration.md#gateway-and-service-mesh-architecture) for complete examples.**
+**See [Configuration Guide](docs/getting-started/configuration.md) for complete wrangler.toml examples.**
 
 ---
 
@@ -528,11 +528,75 @@ For separate issuers or different JWT structures, use `authGuardWithConfig()` on
 
 ---
 
+---
+
+## Token Revocation
+
+Short-lived access tokens remain valid until `exp` unless you explicitly revoke them. The KV-backed JTI blocklist lets you invalidate tokens immediately — useful for sign-out events and duress scenarios.
+
+**Trade-off**: Revocation adds one KV read per authenticated request. For high-throughput services, evaluate whether the token TTL (5–15 minutes) provides an acceptable revocation window without a blocklist.
+
+### Enable the Blocklist
+
+```toml
+# wrangler.toml
+[[kv_namespaces]]
+binding = "JWT_REVOKE_STORE"
+id = "your-kv-namespace-id"
+
+[vars]
+JWT_JTI_REVOCATION = "true"
+JWT_JTI_KV_BINDING = "JWT_REVOKE_STORE"
+```
+
+`authGuard()` now requires all tokens to carry a `jti` claim and rejects any token whose JTI appears in the blocklist. Tokens without `jti` are rejected with 401.
+
+### Revoke a Token from Application Code
+
+```typescript
+import { revokeJti } from '@chrislyons-dev/flarelette-hono'
+import type { HonoEnv } from '@chrislyons-dev/flarelette-hono'
+
+app.post('/sign-out', authGuard(), async (c) => {
+  const auth = c.get('auth')
+
+  if (auth.jti) {
+    // Revoke immediately — KV TTL set to remaining token lifetime
+    await revokeJti(auth.jti, c.env.JWT_REVOKE_STORE, auth.exp)
+  }
+
+  return c.json({ ok: true })
+})
+```
+
+### Duress Auto-Revocation
+
+When `auth.isDuress === true`, `authGuard()` automatically revokes the JTI after the handler completes. The current request proceeds normally (returning a decoy response), and all subsequent requests with the same token are rejected.
+
+`isDuress` is a server-side claim — your gateway sets it when it detects a duress passkey assertion (panic PIN or biometric override). Clients cannot set it.
+
+```typescript
+app.get('/data', authGuard(), async (c) => {
+  const auth = c.get('auth')
+
+  if (auth.isDuress) {
+    // Handler runs normally — token is auto-revoked after this response
+    return c.json({ data: [] }) // decoy response
+  }
+
+  return c.json({ data: sensitiveData })
+})
+```
+
+**Revocation requires `JWT_JTI_REVOCATION=true`** — if revocation is disabled, duress tokens are not auto-revoked (the `isDuress` claim is still accessible for application-level branching).
+
+---
+
 ### Next Steps
 
 - **Basic usage**: See examples above for authentication and policies
-- **Advanced authorization**: Read [API Design](docs/api-design.md#policy-builder) for complex policies
-- **Production deployment**: Review [JWT Integration](docs/jwt-integration.md#configuration-strategies) for EdDSA setup
+- **Advanced authorization**: Read [Policy Builder](docs/design/api-design.md#policy-builder) for complex policies
+- **Production deployment**: Review [JWT Integration](docs/design/jwt-integration.md#configuration-strategies) for EdDSA setup
 - **Testing**: See [CONTRIBUTING.md](CONTRIBUTING.md#testing-requirements) for test patterns
 
 ---
@@ -581,19 +645,22 @@ policy()
 
 ### Context Helpers
 
+`c.get('auth')` returns `AuthContext` — typed automatically when using `HonoEnv`. The explicit annotation is optional but useful for clarity.
+
 ```typescript
 import type { AuthContext } from '@chrislyons-dev/flarelette-hono'
 
 app.get('/data', authGuard(), async (c) => {
-  // Access verified JWT payload
+  // Already typed as AuthContext via HonoEnv — annotation is optional
   const auth: AuthContext = c.get('auth')
 
-  // auth.sub: string
-  // auth.iss: string
-  // auth.aud: string
+  // auth.sub?: string
+  // auth.iss?: string
+  // auth.aud?: string | string[]   ← RFC 7519 allows array audience
   // auth.roles?: string[]
   // auth.permissions?: string[]
-  // auth.actor?: ActorClaim
+  // auth.isDuress?: boolean        ← set server-side on duress events
+  // auth.actor?: ActorClaim        ← RFC 8693 delegation chain
 })
 ```
 
@@ -601,25 +668,26 @@ app.get('/data', authGuard(), async (c) => {
 
 ## Configuration (shared with jwt-kit)
 
-| Variable                                   | Description                                             |
-| ------------------------------------------ | ------------------------------------------------------- |
-| `JWT_ISS`, `JWT_AUD`                       | Expected issuer & audience                              |
-| `JWT_TTL_SECONDS`, `JWT_LEEWAY`            | Defaults: 900 / 90                                      |
-| `JWT_SECRET_NAME` / `JWT_SECRET`           | HS512 secret                                            |
-| `JWT_PRIVATE_JWK_NAME` / `JWT_PRIVATE_JWK` | EdDSA signing key (gateway)                             |
-| `JWT_JWKS_URL`                             | JWKS endpoint (public URL, use for OIDC/Access)         |
-| `JWT_JWKS_URL_NAME`                        | Secret name containing JWKS URL (rarely needed)         |
-| `setJwksResolver()`                        | For internal Service Bindings (no public JWKS endpoint) |
+| Variable                                    | Description                                                    |
+| ------------------------------------------- | -------------------------------------------------------------- |
+| `JWT_ISS`, `JWT_AUD`                        | Expected issuer & audience                                     |
+| `JWT_TTL_SECONDS`, `JWT_LEEWAY`             | Defaults: 900 / 90                                             |
+| `JWT_SECRET_NAME` / `JWT_SECRET`            | HS512 secret (64-byte minimum)                                 |
+| `JWT_PRIVATE_JWK_NAME` / `JWT_PRIVATE_JWK`  | EdDSA signing key (gateway only)                               |
+| `JWT_JWKS_URL`                              | JWKS endpoint URL (external OIDC / Cloudflare Access)          |
+| `JWT_JWKS_SERVICE_NAME`                     | Service binding name for internal JWKS (fast RPC, no HTTP)     |
+| `JWT_JTI_REVOCATION`                        | Set to `"true"` to enable KV-backed JTI blocklist              |
+| `JWT_JTI_KV_BINDING`                        | Name of the KV namespace binding used for the blocklist        |
 
 ---
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) - System design and component overview
-- [API Design](docs/api-design.md) - Complete API reference and examples
-- [JWT Integration](docs/jwt-integration.md) - Token structure, configuration strategies, and patterns
-- **[Input Validation](docs/validation.md) - Security best practices for validating all input with Zod**
-- **[Structured Logging](docs/logging.md) - ADR-0013 compliant logging for polyglot microservices**
+- [Architecture](docs/design/architecture.md) - System design and component overview
+- [API Design](docs/design/api-design.md) - Complete API reference and examples
+- [JWT Integration](docs/design/jwt-integration.md) - Token structure, configuration strategies, and patterns
+- **[Input Validation](docs/guides/validation.md) - Security best practices for validating all input with Zod**
+- **[Structured Logging](docs/guides/logging.md) - ADR-0013 compliant logging for polyglot microservices**
 - [Contributing](CONTRIBUTING.md) - Development setup and guidelines
 
 ---
@@ -641,7 +709,6 @@ app.get('/data', authGuard(), async (c) => {
 ## Roadmap
 
 - [ ] Optional mTLS / Access integration for external JWKS
-- [ ] KV-backed replay store (`jti`)
 - [ ] Rich error handling hooks (`onUnauthorized`, `onForbidden`)
 - [ ] OpenAPI/Swagger integration
 
@@ -712,7 +779,7 @@ Configuration error: Both HS512 (JWT_SECRET) and asymmetric (JWT_PUBLIC_JWK/JWT_
 - **Runtime + compile-time validation**: Zod provides both type inference and runtime checks
 - **Strong typing prevents vulnerabilities**: Type confusion and injection attacks are mitigated
 
-See [JWT Integration Guide](docs/design/jwt-integration.md) for detailed security considerations and the [flarelette-jwt Security Guide](https://github.com/chrislyons-dev/flarelette-jwt-kit/blob/main/docs/security-guide.md) for complete cryptographic details.
+See [JWT Integration Guide](docs/design/jwt-integration.md) for detailed security considerations and the [flarelette-jwt Security Guide](https://github.com/chrislyons-dev/flarelette-jwt-kit/blob/main/docs/security-guide.md) for cryptographic details.
 
 ---
 

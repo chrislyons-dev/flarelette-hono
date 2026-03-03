@@ -1,0 +1,18 @@
+graph TB
+  linkStyle default fill:#ffffff
+
+  subgraph diagram ["flarelette-hono - @chrislyons-dev/flarelette-hono - Components"]
+    style diagram fill:#ffffff,stroke:#ffffff
+
+    subgraph 2 ["@chrislyons-dev/flarelette-hono"]
+      style 2 fill:#ffffff,stroke:#2e6295,color:#2e6295
+
+      31("<div style='font-weight: bold'>revocation.isKvStore</div><div style='font-size: 70%; margin-top: 0px'>[Component: function]</div><div style='font-size: 80%; margin-top:10px'>Type guard — confirms a value<br />is a structurally compatible<br />KV store Used by authGuard to<br />validate that the named<br />binding is actually a KV<br />namespace and not a string,<br />Fetcher, or undefined.</div>")
+      style 31 fill:#85bbf0,stroke:#5d82a8,color:#000000
+      32("<div style='font-weight: bold'>revocation.isRevoked</div><div style='font-size: 70%; margin-top: 0px'>[Component: function]</div><div style='font-size: 80%; margin-top:10px'>Check whether a JTI is<br />present in the revocation<br />blocklist Returns `true` if<br />the token has been explicitly<br />revoked. A `null` result from<br />KV is treated as "not<br />revoked".</div>")
+      style 32 fill:#85bbf0,stroke:#5d82a8,color:#000000
+      33("<div style='font-weight: bold'>revocation.revokeJti</div><div style='font-size: 70%; margin-top: 0px'>[Component: function]</div><div style='font-size: 80%; margin-top:10px'>Add a JTI to the revocation<br />blocklist TTL is set to the<br />token's remaining lifetime<br />(`exp - now`), clamped to a<br />minimum of 1 second. Falls<br />back to 86400 seconds (24<br />hours) when `exp` is absent.<br />KV automatically removes the<br />entry after TTL, keeping the<br />blocklist lean.</div>")
+      style 33 fill:#85bbf0,stroke:#5d82a8,color:#000000
+    end
+
+  end

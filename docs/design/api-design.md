@@ -1,9 +1,5 @@
 # Flarelette-Hono API Design
 
-**Status**: Draft for Review
-**Version**: 1.0.0 (Target)
-**Date**: 2025-11-01
-
 ---
 
 ## Design Philosophy
@@ -55,20 +51,24 @@ function authGuard(policy?: Policy): MiddlewareHandler<HonoEnv>
 
 **Behavior:**
 
-1. Extract `Bearer` token from `Authorization` header
-2. Verify token using `@chrislyons-dev/flarelette-jwt`
-3. If valid and policy passes: store claims in `c.set('auth', payload)`, call next handler
-4. If invalid/missing: return 401 Unauthorized
-5. If policy fails: return 403 Forbidden
+1. Extract token from `Authorization: Bearer <jwt>` or `CF-Access-Jwt-Assertion` header (`Authorization` takes priority)
+2. Verify token using `@chrislyons-dev/flarelette-jwt` — returns `null` on any failure
+3. If `JWT_JTI_REVOCATION=true`: require `jti` claim, check KV blocklist
+4. Evaluate policy (if provided)
+5. Set `c.set('auth', payload)`, call `next()`
+6. If `auth.isDuress === true` and revocation enabled: revoke `jti` in KV after handler returns
 
 **Error Responses:**
 
-- Missing `Authorization` header → 401
+- Missing or invalid token header → 401
 - Invalid/malformed token → 401
 - Expired token → 401
 - Wrong audience → 401
 - Signature verification failure → 401
+- Missing `jti` when revocation enabled → 401
+- Blocklisted `jti` → 401
 - Policy check failure → 403
+- Misconfigured revocation (missing binding) → 500 (configuration error, not auth failure)
 
 **Security Notes:**
 
@@ -81,7 +81,7 @@ function authGuard(policy?: Policy): MiddlewareHandler<HonoEnv>
 ```typescript
 // Require authentication only
 app.get('/protected', authGuard(), async (c) => {
-  const auth = c.get('auth') // JwtPayload
+  const auth = c.get('auth') // AuthContext
   return c.json({ user: auth.sub })
 })
 

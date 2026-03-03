@@ -1,0 +1,52 @@
+@startuml
+set separator none
+title flarelette-hono - @chrislyons-dev/flarelette-hono - Components
+
+top to bottom direction
+skinparam ranksep 60
+skinparam nodesep 30
+
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  defaultFontName "Arial"
+}
+
+hide stereotype
+
+skinparam rectangle<<flarelettehono.chrislyonsdevflarelettehono.revocationisKvStore>> {
+  BackgroundColor #85bbf0
+  FontColor #000000
+  BorderColor #5d82a8
+  roundCorner 20
+  shadowing false
+}
+skinparam rectangle<<flarelettehono.chrislyonsdevflarelettehono.revocationisRevoked>> {
+  BackgroundColor #85bbf0
+  FontColor #000000
+  BorderColor #5d82a8
+  roundCorner 20
+  shadowing false
+}
+skinparam rectangle<<flarelettehono.chrislyonsdevflarelettehono.revocationrevokeJti>> {
+  BackgroundColor #85bbf0
+  FontColor #000000
+  BorderColor #5d82a8
+  roundCorner 20
+  shadowing false
+}
+skinparam rectangle<<flarelettehono.chrislyonsdevflarelettehono>> {
+  BorderColor #2e6295
+  FontColor #2e6295
+  shadowing false
+}
+
+rectangle "@chrislyons-dev/flarelette-hono\n<size:10>[Container: Service]</size>" <<flarelettehono.chrislyonsdevflarelettehono>> {
+  rectangle "==revocation.isKvStore\n<size:10>[Component: function]</size>\n\nType guard — confirms a value is a structurally compatible KV store Used by authGuard to validate that the named binding is actually a KV namespace and not a string, Fetcher, or undefined." <<flarelettehono.chrislyonsdevflarelettehono.revocationisKvStore>> as flarelettehono.chrislyonsdevflarelettehono.revocationisKvStore
+  rectangle "==revocation.isRevoked\n<size:10>[Component: function]</size>\n\nCheck whether a JTI is present in the revocation blocklist Returns `true` if the token has been explicitly revoked. A `null` result from KV is treated as "not revoked"." <<flarelettehono.chrislyonsdevflarelettehono.revocationisRevoked>> as flarelettehono.chrislyonsdevflarelettehono.revocationisRevoked
+  rectangle "==revocation.revokeJti\n<size:10>[Component: function]</size>\n\nAdd a JTI to the revocation blocklist TTL is set to the token's remaining lifetime (`exp - now`), clamped to a minimum of 1 second. Falls back to 86400 seconds (24 hours) when `exp` is absent. KV automatically removes the entry after TTL, keeping the blocklist lean." <<flarelettehono.chrislyonsdevflarelettehono.revocationrevokeJti>> as flarelettehono.chrislyonsdevflarelettehono.revocationrevokeJti
+}
+
+@enduml

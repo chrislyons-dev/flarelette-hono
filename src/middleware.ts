@@ -10,7 +10,8 @@
 
 import type { Context, MiddlewareHandler } from 'hono'
 import { adapters, verifyWithConfig } from '@chrislyons-dev/flarelette-jwt'
-import type { HonoEnv, Policy, VerifyConfig } from './types.js'
+import type { AuthContext, HonoEnv, Policy, VerifyConfig } from './types.js'
+import { isKvStore, isRevoked, revokeJti, type KvStore } from './revocation.js'
 
 /**
  * Extract Bearer token from Authorization header
@@ -130,6 +131,48 @@ export function authGuard<T = Record<string, never>>(
       )
     }
 
+    // JTI revocation — enabled via JWT_JTI_REVOCATION=true
+    // WorkerEnv extends Record<string, unknown>, so bracket access is type-safe
+    let kvStore: KvStore | null = null
+    if (c.env['JWT_JTI_REVOCATION'] === 'true') {
+      // Fail-fast on configuration errors — misconfiguration is a bug, not a 401
+      const kvBindingName = c.env['JWT_JTI_KV_BINDING']
+      if (typeof kvBindingName !== 'string') {
+        throw new Error(
+          'JWT_JTI_KV_BINDING must be set to a KV namespace binding name when JWT_JTI_REVOCATION=true'
+        )
+      }
+      const kvBinding = c.env[kvBindingName]
+      if (!isKvStore(kvBinding)) {
+        throw new Error(
+          `Binding '${kvBindingName}' is not a valid KV namespace. Ensure it is bound in wrangler.toml.`
+        )
+      }
+      kvStore = kvBinding
+
+      // Tokens without jti cannot be revoked — reject when revocation is required
+      if (typeof payload.jti !== 'string') {
+        return c.json(
+          {
+            error: 'unauthorized',
+            message: 'Invalid or expired token',
+          },
+          401
+        )
+      }
+
+      // Reject blocklisted tokens immediately
+      if (await isRevoked(payload.jti, kvStore)) {
+        return c.json(
+          {
+            error: 'unauthorized',
+            message: 'Invalid or expired token',
+          },
+          401
+        )
+      }
+    }
+
     // Evaluate policy if provided
     if (policy) {
       const result = policy.evaluate(payload)
@@ -145,9 +188,19 @@ export function authGuard<T = Record<string, never>>(
     }
 
     // Inject verified payload into context
-    c.set('auth', payload)
+    c.set('auth', payload as AuthContext)
 
-    return next()
+    // Fast path: no post-handler work needed
+    if (kvStore === null || payload.isDuress !== true || typeof payload.jti !== 'string') {
+      return next()
+    }
+
+    // Duress path: run handler first (decoy response), then revoke the JTI so
+    // subsequent requests with the same token are rejected
+    const jti = payload.jti
+    const exp = payload.exp
+    await next()
+    await revokeJti(jti, kvStore, exp)
   }
 }
 
@@ -243,7 +296,7 @@ export function authGuardWithConfig<T = Record<string, never>>(
     }
 
     // Inject verified payload into context
-    c.set('auth', payload)
+    c.set('auth', payload as AuthContext)
 
     return next()
   }

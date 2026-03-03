@@ -5,6 +5,7 @@
  */
 
 import type { WorkerEnv } from '@chrislyons-dev/flarelette-jwt'
+import type { KvStore } from '../../src/revocation.js'
 
 /**
  * Create mock WorkerEnv for testing
@@ -25,5 +26,24 @@ export function createMockEnv(overrides?: Partial<WorkerEnv>): WorkerEnv {
     JWT_LEEWAY: '60',
     JWT_SECRET: defaultSecret,
     ...overrides,
+  }
+}
+
+/**
+ * Create an in-memory KV store mock for testing revocation
+ *
+ * Backed by a Map — no TTL enforcement (KV self-cleans in production; tests
+ * only need the presence/absence of keys).
+ */
+export function createMockKv(): KvStore {
+  const store = new Map<string, string>()
+  return {
+    get(key: string): Promise<string | null> {
+      return Promise.resolve(store.get(key) ?? null)
+    },
+    put(key: string, value: string, _options?: { expirationTtl?: number }): Promise<void> {
+      store.set(key, value)
+      return Promise.resolve()
+    },
   }
 }

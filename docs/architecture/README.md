@@ -1,7 +1,7 @@
 # 🏗️ flarelette-hono
 
 **Architecture Documentation**
-Generated 2025-12-08 21:36:04
+Generated 2026-03-03 05:41:39
 
 ## Overview
 

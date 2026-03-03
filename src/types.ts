@@ -7,6 +7,9 @@
  *
  */
 
+// Local type imports needed for interface definitions in this file
+import type { JwtPayload } from '@chrislyons-dev/flarelette-jwt'
+
 // Re-export all types from flarelette-jwt
 export type {
   JwtPayload,
@@ -59,11 +62,34 @@ export type {
  * })
  * ```
  */
+/**
+ * Authenticated request context — extends JwtPayload with server-side security metadata
+ *
+ * `isDuress` is set by your server when a duress passkey assertion is detected (e.g. a
+ * panic PIN). Clients never set this claim; authGuard narrows it to `boolean | undefined`
+ * so app code can branch without casting.
+ *
+ * @example
+ * ```typescript
+ * app.get('/data', authGuard(), (c) => {
+ *   const auth = c.get('auth')
+ *   if (auth.isDuress) {
+ *     return c.json({ data: [] })  // decoy response
+ *   }
+ *   return c.json({ data: sensitiveData })
+ * })
+ * ```
+ */
+export interface AuthContext extends JwtPayload {
+  /** Set server-side when a duress passkey assertion is detected. Never set by clients. */
+  isDuress?: boolean
+}
+
 export interface HonoEnv<T = Record<string, never>> {
   Bindings: T & import('@chrislyons-dev/flarelette-jwt').WorkerEnv
   Variables: {
     // Injected by authGuard middleware after successful authentication
-    auth: import('@chrislyons-dev/flarelette-jwt').JwtPayload
+    auth: AuthContext
   }
 }
 

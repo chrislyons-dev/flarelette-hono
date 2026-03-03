@@ -66,7 +66,7 @@ Extract Bearer token from Authorization header
 </tr>
 <tr>
 <td><strong>Location</strong></td>
-<td><code>C:/Users/chris/git/flarelette-hono/src/middleware.ts:21</code></td>
+<td><code>C:/Users/chris/git/flarelette-hono/src/middleware.ts:22</code></td>
 </tr>
 </tbody>
 </table>
@@ -96,7 +96,7 @@ Extract raw JWT token from CF-Access-Jwt-Assertion header
 </tr>
 <tr>
 <td><strong>Location</strong></td>
-<td><code>C:/Users/chris/git/flarelette-hono/src/middleware.ts:46</code></td>
+<td><code>C:/Users/chris/git/flarelette-hono/src/middleware.ts:47</code></td>
 </tr>
 </tbody>
 </table>
@@ -129,7 +129,7 @@ Injects verified payload into context as `auth` variable.
 </tr>
 <tr>
 <td><strong>Location</strong></td>
-<td><code>C:/Users/chris/git/flarelette-hono/src/middleware.ts:90</code></td>
+<td><code>C:/Users/chris/git/flarelette-hono/src/middleware.ts:91</code></td>
 </tr>
 </tbody>
 </table>
@@ -167,7 +167,7 @@ environment variable dependencies.
 </tr>
 <tr>
 <td><strong>Location</strong></td>
-<td><code>C:/Users/chris/git/flarelette-hono/src/middleware.ts:188</code></td>
+<td><code>C:/Users/chris/git/flarelette-hono/src/middleware.ts:241</code></td>
 </tr>
 </tbody>
 </table>

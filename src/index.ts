@@ -39,6 +39,10 @@
 // Core middleware
 export { authGuard, authGuardWithConfig } from './middleware.js'
 
+// Token revocation (KV-backed JTI blocklist)
+export { revokeJti } from './revocation.js'
+export type { KvStore } from './revocation.js'
+
 // Configuration helpers (re-export from flarelette-jwt)
 export { createHS512Config, createEdDSAVerifyConfig } from '@chrislyons-dev/flarelette-jwt'
 
@@ -52,6 +56,7 @@ export type { Logger, LoggerOptions } from './logging.js'
 // Type exports
 export type {
   HonoEnv,
+  AuthContext,
   Policy,
   PolicyBuilder,
   PolicyResult,

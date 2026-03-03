@@ -47,14 +47,14 @@
       "type": "module"
     },
     {
-      "description": "Structured logging for Hono applications\n\nProvides ADR-0013 compliant structured logging using hono-pino.\nThis is a thin wrapper that configures pino with the correct schema\nfor polyglot microservice consistency.",
+      "description": "Structured logging for Hono applications\r\n\r\nProvides ADR-0013 compliant structured logging using hono-pino.\r\nThis is a thin wrapper that configures pino with the correct schema\r\nfor polyglot microservice consistency.",
       "id": "chrislyons_dev_flarelette_hono__logging",
       "containerId": "chrislyons_dev_flarelette_hono",
       "name": "logging",
       "type": "module"
     },
     {
-      "description": "Authentication middleware for Hono\n\nProvides JWT authentication and authorization for Hono applications on Cloudflare Workers.",
+      "description": "Authentication middleware for Hono\r\n\r\nProvides JWT authentication and authorization for Hono applications on Cloudflare Workers.",
       "id": "chrislyons_dev_flarelette_hono__middleware",
       "containerId": "chrislyons_dev_flarelette_hono",
       "name": "middleware",
@@ -68,6 +68,13 @@
       "type": "module"
     },
     {
+      "description": "JTI blocklist — KV-backed token revocation\r\n\r\nProvides immediate revocation of short-lived access tokens before their `exp` claim\r\nis reached. Tokens are keyed as `revoke:<jti>` with a TTL equal to the remaining\r\ntoken lifetime, so KV self-cleans without a separate purge job.\r\n\r\n**When to enable**: Set `JWT_JTI_REVOCATION=true` when you need to invalidate tokens\r\non sign-out or duress events. Without this, tokens remain valid until expiry.\r\n\r\n**Trade-off**: Each authenticated request incurs one KV read. For high-throughput\r\nservices, consider whether the revocation window (time-to-expiry) is acceptable\r\nwithout a blocklist.",
+      "id": "chrislyons_dev_flarelette_hono__revocation",
+      "containerId": "chrislyons_dev_flarelette_hono",
+      "name": "revocation",
+      "type": "module"
+    },
+    {
       "description": "Type definitions for flarelette-hono\n\nRe-exports types from",
       "id": "chrislyons_dev_flarelette_hono__types",
       "containerId": "chrislyons_dev_flarelette_hono",
@@ -77,13 +84,13 @@
   ],
   "code": [
     {
-      "description": "Format log level as string (ADR-0013 requirement)\n\nPino formats levels as numbers by default, but ADR-0013 requires string levels.",
+      "description": "Format log level as string (ADR-0013 requirement)\r\n\r\nPino formats levels as numbers by default, but ADR-0013 requires string levels.",
       "id": "chrislyons_dev_flarelette_hono__logging__formatlevel",
       "componentId": "chrislyons_dev_flarelette_hono__logging",
       "name": "formatLevel",
       "type": "function",
       "documentation": {
-        "summary": "Format log level as string (ADR-0013 requirement)\n\nPino formats levels as numbers by default, but ADR-0013 requires string levels."
+        "summary": "Format log level as string (ADR-0013 requirement)\r\n\r\nPino formats levels as numbers by default, but ADR-0013 requires string levels."
       },
       "returnType": "{ level: string; }",
       "returnDescription": "Formatted level object",
@@ -101,13 +108,13 @@
       "lineNumber": 53
     },
     {
-      "description": "Generate ISO 8601 timestamp for logs (ADR-0013 requirement)\n\nReturns current timestamp in ISO 8601 format with milliseconds,\nformatted as a JSON fragment for Pino.",
+      "description": "Generate ISO 8601 timestamp for logs (ADR-0013 requirement)\r\n\r\nReturns current timestamp in ISO 8601 format with milliseconds,\r\nformatted as a JSON fragment for Pino.",
       "id": "chrislyons_dev_flarelette_hono__logging__generatetimestamp",
       "componentId": "chrislyons_dev_flarelette_hono__logging",
       "name": "generateTimestamp",
       "type": "function",
       "documentation": {
-        "summary": "Generate ISO 8601 timestamp for logs (ADR-0013 requirement)\n\nReturns current timestamp in ISO 8601 format with milliseconds,\nformatted as a JSON fragment for Pino."
+        "summary": "Generate ISO 8601 timestamp for logs (ADR-0013 requirement)\r\n\r\nReturns current timestamp in ISO 8601 format with milliseconds,\r\nformatted as a JSON fragment for Pino."
       },
       "returnType": "string",
       "returnDescription": "Formatted timestamp string",
@@ -118,13 +125,13 @@
       "lineNumber": 66
     },
     {
-      "description": "Request ID extractor for correlation (ADR-0013 requirement)\n\nReturns undefined to let hono-pino automatically extract X-Request-ID header.\nThis enables distributed tracing across service boundaries.",
+      "description": "Request ID extractor for correlation (ADR-0013 requirement)\r\n\r\nReturns undefined to let hono-pino automatically extract X-Request-ID header.\r\nThis enables distributed tracing across service boundaries.",
       "id": "chrislyons_dev_flarelette_hono__logging__extractrequestid",
       "componentId": "chrislyons_dev_flarelette_hono__logging",
       "name": "extractRequestId",
       "type": "function",
       "documentation": {
-        "summary": "Request ID extractor for correlation (ADR-0013 requirement)\n\nReturns undefined to let hono-pino automatically extract X-Request-ID header.\nThis enables distributed tracing across service boundaries."
+        "summary": "Request ID extractor for correlation (ADR-0013 requirement)\r\n\r\nReturns undefined to let hono-pino automatically extract X-Request-ID header.\r\nThis enables distributed tracing across service boundaries."
       },
       "returnType": "undefined",
       "returnDescription": "Always undefined (handled by hono-pino)",
@@ -135,16 +142,16 @@
       "lineNumber": 79
     },
     {
-      "description": "Create ADR-0013 compliant structured logger\n\nReturns a Hono middleware that automatically logs request start/completion\nand provides a structured logger instance in the context.\n\n**ADR-0013 Schema:**\n```json\n{\n  \"timestamp\": \"2025-11-02T12:34:56.789Z\",\n  \"level\": \"info\",\n  \"service\": \"bond-valuation\",\n  \"requestId\": \"uuid-v4\",\n  \"message\": \"Request completed\",\n  \"duration\": 125,\n  \"method\": \"POST\",\n  \"path\": \"/api/price\",\n  \"status\": 200\n}\n```\n\n**Request Correlation:**\nThe logger automatically extracts and propagates `X-Request-ID` header\nfor distributed tracing across service boundaries.",
+      "description": "Create ADR-0013 compliant structured logger\r\n\r\nReturns a Hono middleware that automatically logs request start/completion\r\nand provides a structured logger instance in the context.\r\n\r\n**ADR-0013 Schema:**\r\n```json\r\n{\r\n  \"timestamp\": \"2025-11-02T12:34:56.789Z\",\r\n  \"level\": \"info\",\r\n  \"service\": \"bond-valuation\",\r\n  \"requestId\": \"uuid-v4\",\r\n  \"message\": \"Request completed\",\r\n  \"duration\": 125,\r\n  \"method\": \"POST\",\r\n  \"path\": \"/api/price\",\r\n  \"status\": 200\r\n}\r\n```\r\n\r\n**Request Correlation:**\r\nThe logger automatically extracts and propagates `X-Request-ID` header\r\nfor distributed tracing across service boundaries.",
       "id": "chrislyons_dev_flarelette_hono__logging__createlogger",
       "componentId": "chrislyons_dev_flarelette_hono__logging",
       "name": "createLogger",
       "type": "function",
       "documentation": {
-        "summary": "Create ADR-0013 compliant structured logger\n\nReturns a Hono middleware that automatically logs request start/completion\nand provides a structured logger instance in the context.\n\n**ADR-0013 Schema:**\n```json\n{\n  \"timestamp\": \"2025-11-02T12:34:56.789Z\",\n  \"level\": \"info\",\n  \"service\": \"bond-valuation\",\n  \"requestId\": \"uuid-v4\",\n  \"message\": \"Request completed\",\n  \"duration\": 125,\n  \"method\": \"POST\",\n  \"path\": \"/api/price\",\n  \"status\": 200\n}\n```\n\n**Request Correlation:**\nThe logger automatically extracts and propagates `X-Request-ID` header\nfor distributed tracing across service boundaries.",
+        "summary": "Create ADR-0013 compliant structured logger\r\n\r\nReturns a Hono middleware that automatically logs request start/completion\r\nand provides a structured logger instance in the context.\r\n\r\n**ADR-0013 Schema:**\r\n```json\r\n{\r\n  \"timestamp\": \"2025-11-02T12:34:56.789Z\",\r\n  \"level\": \"info\",\r\n  \"service\": \"bond-valuation\",\r\n  \"requestId\": \"uuid-v4\",\r\n  \"message\": \"Request completed\",\r\n  \"duration\": 125,\r\n  \"method\": \"POST\",\r\n  \"path\": \"/api/price\",\r\n  \"status\": 200\r\n}\r\n```\r\n\r\n**Request Correlation:**\r\nThe logger automatically extracts and propagates `X-Request-ID` header\r\nfor distributed tracing across service boundaries.",
         "examples": [
-          "```typescript\nimport { Hono } from 'hono'\nimport { createLogger } from '@chrislyons-dev/flarelette-hono'\n\nconst app = new Hono()\n\n// Add structured logging middleware\napp.use('*', createLogger({ service: 'bond-valuation' }))\n\napp.get('/price', async (c) => {\n  // Access logger from context\n  c.get('logger').info({ calculation: 'started' }, 'Calculating bond price')\n  return c.json({ price: 99.948 })\n})\n```",
-          "```typescript\n// Combine with auth middleware\napp.use('*', createLogger({ service: 'my-service' }))\napp.use('*', authGuard())\n\napp.post('/data', async (c) => {\n  const logger = c.get('logger')\n  const auth = c.get('auth')\n\n  logger.info({ userId: auth.sub }, 'Processing request')\n  return c.json({ ok: true })\n})\n```"
+          "```typescript\r\nimport { Hono } from 'hono'\r\nimport { createLogger } from '@chrislyons-dev/flarelette-hono'\r\n\r\nconst app = new Hono()\r\n\r\n// Add structured logging middleware\r\napp.use('*', createLogger({ service: 'bond-valuation' }))\r\n\r\napp.get('/price', async (c) => {\r\n  // Access logger from context\r\n  c.get('logger').info({ calculation: 'started' }, 'Calculating bond price')\r\n  return c.json({ price: 99.948 })\r\n})\r\n```",
+          "```typescript\r\n// Combine with auth middleware\r\napp.use('*', createLogger({ service: 'my-service' }))\r\napp.use('*', authGuard())\r\n\r\napp.post('/data', async (c) => {\r\n  const logger = c.get('logger')\r\n  const auth = c.get('auth')\r\n\r\n  logger.info({ userId: auth.sub }, 'Processing request')\r\n  return c.json({ ok: true })\r\n})\r\n```"
         ]
       },
       "returnType": "MiddlewareHandler",
@@ -184,7 +191,7 @@
       "visibility": "private",
       "isAsync": false,
       "filePath": "C:/Users/chris/git/flarelette-hono/src/middleware.ts",
-      "lineNumber": 21
+      "lineNumber": 22
     },
     {
       "description": "Extract raw JWT token from CF-Access-Jwt-Assertion header",
@@ -208,18 +215,18 @@
       "visibility": "private",
       "isAsync": false,
       "filePath": "C:/Users/chris/git/flarelette-hono/src/middleware.ts",
-      "lineNumber": 46
+      "lineNumber": 47
     },
     {
-      "description": "Authentication guard middleware\n\nVerifies JWT tokens and optionally enforces authorization policies.\nInjects verified payload into context as `auth` variable.",
+      "description": "Authentication guard middleware\r\n\r\nVerifies JWT tokens and optionally enforces authorization policies.\r\nInjects verified payload into context as `auth` variable.",
       "id": "chrislyons_dev_flarelette_hono__middleware__authguard",
       "componentId": "chrislyons_dev_flarelette_hono__middleware",
       "name": "authGuard",
       "type": "function",
       "documentation": {
-        "summary": "Authentication guard middleware\n\nVerifies JWT tokens and optionally enforces authorization policies.\nInjects verified payload into context as `auth` variable.",
+        "summary": "Authentication guard middleware\r\n\r\nVerifies JWT tokens and optionally enforces authorization policies.\r\nInjects verified payload into context as `auth` variable.",
         "examples": [
-          "```typescript\n// Authentication only\napp.get('/protected', authGuard(), async (c) => {\n  const auth = c.get('auth')\n  return c.json({ user: auth.sub })\n})\n\n// With authorization policy\nconst adminPolicy = policy().rolesAny('admin').build()\napp.get('/admin', authGuard(adminPolicy), async (c) => {\n  return c.json({ admin: true })\n})\n```"
+          "```typescript\r\n// Authentication only\r\napp.get('/protected', authGuard(), async (c) => {\r\n  const auth = c.get('auth')\r\n  return c.json({ user: auth.sub })\r\n})\r\n\r\n// With authorization policy\r\nconst adminPolicy = policy().rolesAny('admin').build()\r\napp.get('/admin', authGuard(adminPolicy), async (c) => {\r\n  return c.json({ admin: true })\r\n})\r\n```"
         ]
       },
       "returnType": "MiddlewareHandler<import(\"C:/Users/chris/git/flarelette-hono/src/types\").HonoEnv<T>>",
@@ -235,18 +242,18 @@
       "visibility": "public",
       "isAsync": false,
       "filePath": "C:/Users/chris/git/flarelette-hono/src/middleware.ts",
-      "lineNumber": 90
+      "lineNumber": 91
     },
     {
-      "description": "Authentication guard middleware with explicit configuration\n\nVerifies JWT tokens using explicit configuration objects instead of environment variables.\nThis approach is ideal for testing, multi-tenant scenarios, or when you want to avoid\nenvironment variable dependencies.",
+      "description": "Authentication guard middleware with explicit configuration\r\n\r\nVerifies JWT tokens using explicit configuration objects instead of environment variables.\r\nThis approach is ideal for testing, multi-tenant scenarios, or when you want to avoid\r\nenvironment variable dependencies.",
       "id": "chrislyons_dev_flarelette_hono__middleware__authguardwithconfig",
       "componentId": "chrislyons_dev_flarelette_hono__middleware",
       "name": "authGuardWithConfig",
       "type": "function",
       "documentation": {
-        "summary": "Authentication guard middleware with explicit configuration\n\nVerifies JWT tokens using explicit configuration objects instead of environment variables.\nThis approach is ideal for testing, multi-tenant scenarios, or when you want to avoid\nenvironment variable dependencies.",
+        "summary": "Authentication guard middleware with explicit configuration\r\n\r\nVerifies JWT tokens using explicit configuration objects instead of environment variables.\r\nThis approach is ideal for testing, multi-tenant scenarios, or when you want to avoid\r\nenvironment variable dependencies.",
         "examples": [
-          "```typescript\nimport { authGuardWithConfig, createHS512Config } from '@chrislyons-dev/flarelette-hono'\n\nconst config = createHS512Config({\n  issuer: 'https://auth.example.com',\n  audience: 'api.example.com',\n  secret: 'your-secret-key'\n})\n\n// Authentication only\napp.get('/protected', authGuardWithConfig(config), async (c) => {\n  const auth = c.get('auth')\n  return c.json({ user: auth.sub })\n})\n\n// With authorization policy\nconst adminPolicy = policy().rolesAny('admin').build()\napp.get('/admin', authGuardWithConfig(config, adminPolicy), async (c) => {\n  return c.json({ admin: true })\n})\n```"
+          "```typescript\r\nimport { authGuardWithConfig, createHS512Config } from '@chrislyons-dev/flarelette-hono'\r\n\r\nconst config = createHS512Config({\r\n  issuer: 'https://auth.example.com',\r\n  audience: 'api.example.com',\r\n  secret: 'your-secret-key'\r\n})\r\n\r\n// Authentication only\r\napp.get('/protected', authGuardWithConfig(config), async (c) => {\r\n  const auth = c.get('auth')\r\n  return c.json({ user: auth.sub })\r\n})\r\n\r\n// With authorization policy\r\nconst adminPolicy = policy().rolesAny('admin').build()\r\napp.get('/admin', authGuardWithConfig(config, adminPolicy), async (c) => {\r\n  return c.json({ admin: true })\r\n})\r\n```"
         ]
       },
       "returnType": "MiddlewareHandler<import(\"C:/Users/chris/git/flarelette-hono/src/types\").HonoEnv<T>>",
@@ -268,7 +275,7 @@
       "visibility": "public",
       "isAsync": false,
       "filePath": "C:/Users/chris/git/flarelette-hono/src/middleware.ts",
-      "lineNumber": 188
+      "lineNumber": 241
     },
     {
       "description": "Create a new policy builder",
@@ -599,6 +606,92 @@
       "metadata": {
         "className": "PolicyBuilderImpl"
       }
+    },
+    {
+      "description": "Type guard — confirms a value is a structurally compatible KV store\r\n\r\nUsed by authGuard to validate that the named binding is actually a KV namespace\r\nand not a string, Fetcher, or undefined.",
+      "id": "chrislyons_dev_flarelette_hono__revocation__iskvstore",
+      "componentId": "chrislyons_dev_flarelette_hono__revocation",
+      "name": "isKvStore",
+      "type": "function",
+      "documentation": {
+        "summary": "Type guard — confirms a value is a structurally compatible KV store\r\n\r\nUsed by authGuard to validate that the named binding is actually a KV namespace\r\nand not a string, Fetcher, or undefined."
+      },
+      "returnType": "boolean",
+      "parameters": [
+        {
+          "name": "value",
+          "type": "unknown",
+          "optional": false
+        }
+      ],
+      "visibility": "public",
+      "isAsync": false,
+      "filePath": "C:/Users/chris/git/flarelette-hono/src/revocation.ts",
+      "lineNumber": 40
+    },
+    {
+      "description": "Check whether a JTI is present in the revocation blocklist\r\n\r\nReturns `true` if the token has been explicitly revoked.\r\nA `null` result from KV is treated as \"not revoked\".",
+      "id": "chrislyons_dev_flarelette_hono__revocation__isrevoked",
+      "componentId": "chrislyons_dev_flarelette_hono__revocation",
+      "name": "isRevoked",
+      "type": "function",
+      "documentation": {
+        "summary": "Check whether a JTI is present in the revocation blocklist\r\n\r\nReturns `true` if the token has been explicitly revoked.\r\nA `null` result from KV is treated as \"not revoked\"."
+      },
+      "returnType": "Promise<boolean>",
+      "parameters": [
+        {
+          "name": "jti",
+          "type": "string",
+          "description": "- The JWT ID claim to check",
+          "optional": false
+        },
+        {
+          "name": "kv",
+          "type": "import(\"C:/Users/chris/git/flarelette-hono/src/revocation\").KvStore",
+          "description": "- KV namespace binding",
+          "optional": false
+        }
+      ],
+      "visibility": "public",
+      "isAsync": true,
+      "filePath": "C:/Users/chris/git/flarelette-hono/src/revocation.ts",
+      "lineNumber": 58
+    },
+    {
+      "description": "Add a JTI to the revocation blocklist\r\n\r\nTTL is set to the token's remaining lifetime (`exp - now`), clamped to a minimum\r\nof 1 second. Falls back to 86400 seconds (24 hours) when `exp` is absent.\r\nKV automatically removes the entry after TTL, keeping the blocklist lean.",
+      "id": "chrislyons_dev_flarelette_hono__revocation__revokejti",
+      "componentId": "chrislyons_dev_flarelette_hono__revocation",
+      "name": "revokeJti",
+      "type": "function",
+      "documentation": {
+        "summary": "Add a JTI to the revocation blocklist\r\n\r\nTTL is set to the token's remaining lifetime (`exp - now`), clamped to a minimum\r\nof 1 second. Falls back to 86400 seconds (24 hours) when `exp` is absent.\r\nKV automatically removes the entry after TTL, keeping the blocklist lean."
+      },
+      "returnType": "Promise<void>",
+      "parameters": [
+        {
+          "name": "jti",
+          "type": "string",
+          "description": "- The JWT ID claim to revoke",
+          "optional": false
+        },
+        {
+          "name": "kv",
+          "type": "import(\"C:/Users/chris/git/flarelette-hono/src/revocation\").KvStore",
+          "description": "- KV namespace binding",
+          "optional": false
+        },
+        {
+          "name": "exp",
+          "type": "number",
+          "description": "- Token expiration (Unix timestamp). Used to calculate TTL.",
+          "optional": true
+        }
+      ],
+      "visibility": "public",
+      "isAsync": true,
+      "filePath": "C:/Users/chris/git/flarelette-hono/src/revocation.ts",
+      "lineNumber": 73
     }
   ],
   "deployments": [],
@@ -647,10 +740,16 @@
       "stereotype": "import"
     },
     {
-      "description": "HonoEnv | Policy | VerifyConfig",
+      "description": "AuthContext | HonoEnv | Policy | VerifyConfig",
       "source": "chrislyons_dev_flarelette_hono__middleware",
       "destination": "./types.js",
       "stereotype": "type-import"
+    },
+    {
+      "description": "isKvStore | isRevoked | revokeJti | KvStore",
+      "source": "chrislyons_dev_flarelette_hono__middleware",
+      "destination": "./revocation.js",
+      "stereotype": "import"
     },
     {
       "description": "policy types",
@@ -668,6 +767,12 @@
       "description": "Policy | PolicyBuilder | PolicyResult",
       "source": "chrislyons_dev_flarelette_hono__policy_builder",
       "destination": "./types.js",
+      "stereotype": "type-import"
+    },
+    {
+      "description": "imports JwtPayload",
+      "source": "chrislyons_dev_flarelette_hono__types",
+      "destination": "@chrislyons-dev/flarelette-jwt",
       "stereotype": "type-import"
     }
   ],
@@ -703,6 +808,12 @@
       "stereotype": "import"
     },
     {
+      "description": "imports AuthContext",
+      "source": "C:/Users/chris/git/flarelette-hono/src/middleware.ts",
+      "destination": "./types.js:AuthContext",
+      "stereotype": "type-import"
+    },
+    {
       "description": "imports HonoEnv",
       "source": "C:/Users/chris/git/flarelette-hono/src/middleware.ts",
       "destination": "./types.js:HonoEnv",
@@ -719,6 +830,30 @@
       "source": "C:/Users/chris/git/flarelette-hono/src/middleware.ts",
       "destination": "./types.js:VerifyConfig",
       "stereotype": "type-import"
+    },
+    {
+      "description": "imports isKvStore",
+      "source": "C:/Users/chris/git/flarelette-hono/src/middleware.ts",
+      "destination": "./revocation.js:isKvStore",
+      "stereotype": "import"
+    },
+    {
+      "description": "imports isRevoked",
+      "source": "C:/Users/chris/git/flarelette-hono/src/middleware.ts",
+      "destination": "./revocation.js:isRevoked",
+      "stereotype": "import"
+    },
+    {
+      "description": "imports revokeJti",
+      "source": "C:/Users/chris/git/flarelette-hono/src/middleware.ts",
+      "destination": "./revocation.js:revokeJti",
+      "stereotype": "import"
+    },
+    {
+      "description": "imports KvStore",
+      "source": "C:/Users/chris/git/flarelette-hono/src/middleware.ts",
+      "destination": "./revocation.js:KvStore",
+      "stereotype": "import"
     },
     {
       "description": "imports JwtPayload",
@@ -742,6 +877,12 @@
       "description": "imports PolicyResult",
       "source": "C:/Users/chris/git/flarelette-hono/src/policy.ts",
       "destination": "./types.js:PolicyResult",
+      "stereotype": "type-import"
+    },
+    {
+      "description": "imports JwtPayload",
+      "source": "C:/Users/chris/git/flarelette-hono/src/types.ts",
+      "destination": "@chrislyons-dev/flarelette-jwt:JwtPayload",
       "stereotype": "type-import"
     }
   ],

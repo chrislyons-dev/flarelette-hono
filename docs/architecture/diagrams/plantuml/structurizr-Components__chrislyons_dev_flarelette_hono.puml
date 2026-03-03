@@ -44,6 +44,13 @@ skinparam rectangle<<flarelettehono.chrislyonsdevflarelettehono.policybuilder>> 
   roundCorner 20
   shadowing false
 }
+skinparam rectangle<<flarelettehono.chrislyonsdevflarelettehono.revocation>> {
+  BackgroundColor #85bbf0
+  FontColor #000000
+  BorderColor #5d82a8
+  roundCorner 20
+  shadowing false
+}
 skinparam rectangle<<flarelettehono.chrislyonsdevflarelettehono.types>> {
   BackgroundColor #85bbf0
   FontColor #000000
@@ -62,6 +69,7 @@ rectangle "@chrislyons-dev/flarelette-hono\n<size:10>[Container: Service]</size>
   rectangle "==logging\n<size:10>[Component: module]</size>\n\nStructured logging for Hono applications Provides ADR-0013 compliant structured logging using hono-pino. This is a thin wrapper that configures pino with the correct schema for polyglot microservice consistency." <<flarelettehono.chrislyonsdevflarelettehono.logging>> as flarelettehono.chrislyonsdevflarelettehono.logging
   rectangle "==middleware\n<size:10>[Component: module]</size>\n\nAuthentication middleware for Hono Provides JWT authentication and authorization for Hono applications on Cloudflare Workers." <<flarelettehono.chrislyonsdevflarelettehono.middleware>> as flarelettehono.chrislyonsdevflarelettehono.middleware
   rectangle "==policy-builder\n<size:10>[Component: module]</size>\n\nPolicy builder for declarative JWT authorization Provides fluent API for constructing authorization policies based on JWT claims." <<flarelettehono.chrislyonsdevflarelettehono.policybuilder>> as flarelettehono.chrislyonsdevflarelettehono.policybuilder
+  rectangle "==revocation\n<size:10>[Component: module]</size>\n\nJTI blocklist — KV-backed token revocation Provides immediate revocation of short-lived access tokens before their `exp` claim is reached. Tokens are keyed as `revoke:<jti>` with a TTL equal to the remaining token lifetime, so KV self-cleans without a separate purge job. **When to enable**: Set `JWT_JTI_REVOCATION=true` when you need to invalidate tokens on sign-out or duress events. Without this, tokens remain valid until expiry. **Trade-off**: Each authenticated request incurs one KV read. For high-throughput services, consider whether the revocation window (time-to-expiry) is acceptable without a blocklist." <<flarelettehono.chrislyonsdevflarelettehono.revocation>> as flarelettehono.chrislyonsdevflarelettehono.revocation
   rectangle "==types\n<size:10>[Component: module]</size>\n\nType definitions for flarelette-hono Re-exports types from" <<flarelettehono.chrislyonsdevflarelettehono.types>> as flarelettehono.chrislyonsdevflarelettehono.types
 }
 
