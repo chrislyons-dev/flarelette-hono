@@ -26,6 +26,8 @@ Flarelette-Hono integrates with `@chrislyons-dev/flarelette-jwt` to provide JWT 
 - **Gateway**: Uses `JWT_JWKS_URL` (HTTP) to verify external OIDC tokens from Auth0, Okta, Google, Azure AD, or Cloudflare Access
 - **Internal Services**: Use `JWT_JWKS_SERVICE_NAME` (service binding) to verify internal tokens from gateway
 
+`authGuardWithConfig()` uses the same consumer verification capabilities through explicit config objects, including inline EdDSA/ES512 public JWKs and JWKS URL verification for `EdDSA`, `ES*`, and `RS*`.
+
 | Aspect | Gateway Worker | Internal Service |
 |--------|----------------|------------------|
 | **Middleware** | ✅ `authGuard()` from flarelette-hono | ✅ `authGuard()` from flarelette-hono |
@@ -209,6 +211,7 @@ app.get('/reports', authGuard(), async (c) => {
 - Verify tokens from Auth0, Okta, Google, Azure AD, Cloudflare Access
 - Standard OIDC integration
 - HTTP JWKS caching (5 minutes)
+- Supports `RS256/384/512`, `ES256/384/512`, and `EdDSA` keys published in JWKS
 
 **Environment Variables:**
 

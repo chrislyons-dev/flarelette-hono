@@ -10,25 +10,15 @@
 // Local type imports needed for interface definitions in this file
 import type { JwtPayload } from '@chrislyons-dev/flarelette-jwt'
 
-// Re-export all types from flarelette-jwt
+// Re-export jwt types needed by hono consumers
 export type {
   JwtPayload,
-  ActorClaim,
   WorkerEnv,
-  AlgType,
-  JwtValue,
-  JwtHeader,
-  JwtProfile,
-  ParsedJwt,
-  Fetcher,
-  JWKSResponse,
-  EnvBag,
-  // Explicit configuration types
-  BaseJwtConfig,
+  // Verify config types — needed for authGuardWithConfig
   HS512Config,
-  EdDSASignConfig,
   EdDSAVerifyConfig,
-  SignConfig,
+  ES512VerifyConfig,
+  JWKSUrlVerifyConfig,
   VerifyConfig,
 } from '@chrislyons-dev/flarelette-jwt'
 
@@ -85,8 +75,32 @@ export interface AuthContext extends JwtPayload {
   isDuress?: boolean
 }
 
+/**
+ * JTI revocation environment variables
+ *
+ * Include these in your Worker's wrangler.toml vars when using authGuard with
+ * JTI revocation enabled. The KV namespace itself belongs in your custom bindings `T`.
+ *
+ * @example
+ * ```toml
+ * [[kv_namespaces]]
+ * binding = "JWT_REVOKE_STORE"
+ * id = "<namespace-id>"
+ *
+ * [vars]
+ * JWT_JTI_REVOCATION = "true"
+ * JWT_JTI_KV_BINDING = "JWT_REVOKE_STORE"
+ * ```
+ */
+export interface RevocationEnv {
+  /** Set to "true" to enable KV-backed JTI revocation on every authenticated request */
+  JWT_JTI_REVOCATION?: string
+  /** Name of the KV namespace binding that holds the JTI blocklist */
+  JWT_JTI_KV_BINDING?: string
+}
+
 export interface HonoEnv<T = Record<string, never>> {
-  Bindings: T & import('@chrislyons-dev/flarelette-jwt').WorkerEnv
+  Bindings: T & import('@chrislyons-dev/flarelette-jwt').WorkerEnv & RevocationEnv
   Variables: {
     // Injected by authGuard middleware after successful authentication
     auth: AuthContext

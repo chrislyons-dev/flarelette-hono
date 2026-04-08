@@ -24,7 +24,7 @@ npx flarelette-jwt-secret --len=64
 **Choose ONE:**
 - ✅ HS512: `JWT_SECRET_NAME` or `JWT_SECRET`
 - ✅ EdDSA: `JWT_PRIVATE_JWK_NAME` + `JWT_PUBLIC_JWK_NAME`
-- ✅ RSA: `JWT_JWKS_URL` (external OIDC)
+- ✅ RSA / ES / EdDSA via JWKS: `JWT_JWKS_URL` (external OIDC)
 - ❌ Both: Configuration error
 
 ---
@@ -627,10 +627,14 @@ app.get('/data', authGuard(), async (c) => {
 
 ### Multi-Tenant with Different Configs
 
-For separate issuers, use `authGuardWithConfig()`:
+For separate issuers or explicit consumer-side key selection, use `authGuardWithConfig()`:
 
 ```typescript
-import { authGuardWithConfig, createHS512Config } from '@chrislyons-dev/flarelette-hono'
+import {
+  authGuardWithConfig,
+  createHS512Config,
+  createJWKSUrlVerifyConfig,
+} from '@chrislyons-dev/flarelette-hono'
 
 // Tenant A configuration
 const tenantAConfig = createHS512Config(
@@ -653,6 +657,17 @@ const tenantBConfig = createHS512Config(
 // Separate routes with different configs
 app.get('/tenant-a/*', authGuardWithConfig(tenantAConfig), tenantAHandler)
 app.get('/tenant-b/*', authGuardWithConfig(tenantBConfig), tenantBHandler)
+
+const externalOidcConfig = createJWKSUrlVerifyConfig(
+  'https://tenant.auth0.com/.well-known/jwks.json',
+  'RS256',
+  {
+    iss: 'https://tenant.auth0.com/',
+    aud: 'api://tenant-c',
+  }
+)
+
+app.get('/tenant-c/*', authGuardWithConfig(externalOidcConfig), tenantCHandler)
 ```
 
 ---

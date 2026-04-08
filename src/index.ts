@@ -44,7 +44,12 @@ export { revokeJti } from './revocation.js'
 export type { KvStore } from './revocation.js'
 
 // Configuration helpers (re-export from flarelette-jwt)
-export { createHS512Config, createEdDSAVerifyConfig } from '@chrislyons-dev/flarelette-jwt'
+export {
+  createHS512Config,
+  createEdDSAVerifyConfig,
+  createES512VerifyConfig,
+  createJWKSUrlVerifyConfig,
+} from '@chrislyons-dev/flarelette-jwt'
 
 // Policy builder
 export { policy } from './policy.js'
@@ -57,24 +62,16 @@ export type { Logger, LoggerOptions } from './logging.js'
 export type {
   HonoEnv,
   AuthContext,
+  RevocationEnv,
   Policy,
   PolicyBuilder,
   PolicyResult,
-  // Re-export types from flarelette-jwt
   JwtPayload,
-  ActorClaim,
   WorkerEnv,
-  AlgType,
-  JwtValue,
-  JwtHeader,
-  JwtProfile,
-  ParsedJwt,
-  Fetcher,
-  JWKSResponse,
-  EnvBag,
-  // Explicit configuration types
-  BaseJwtConfig,
+  // Verify config types — needed for authGuardWithConfig
   HS512Config,
   EdDSAVerifyConfig,
+  ES512VerifyConfig,
+  JWKSUrlVerifyConfig,
   VerifyConfig,
 } from './types.js'

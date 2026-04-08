@@ -262,7 +262,7 @@
         {
           "name": "config",
           "type": "VerifyConfig",
-          "description": "- JWT verification configuration (HS512Config or EdDSAVerifyConfig)",
+          "description": "- JWT verification configuration from the public flarelette-jwt VerifyConfig union (HS512, EdDSA, ES512, or JWKS URL)",
           "optional": false
         },
         {

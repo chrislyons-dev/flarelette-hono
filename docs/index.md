@@ -16,7 +16,7 @@ It adds route-level middleware, context helpers, and environment injection for a
 
 | Layer                              | Responsibility                                                    |
 | ---------------------------------- | ----------------------------------------------------------------- |
-| **@chrislyons-dev/flarelette-jwt** | Low-level JWT signing, verification, key handling (HS512 + EdDSA) |
+| **@chrislyons-dev/flarelette-jwt** | Low-level JWT signing, verification, JWKS, and key handling (HS512 + EdDSA + ES/RSA verification) |
 | **flarelette-hono**                | Middleware, guards, request/response helpers for Hono             |
 | **Your Worker**                    | Application logic, routes, business rules                         |
 
@@ -48,10 +48,11 @@ Everything else (routing, error handling, request/response, middleware chaining)
 
 - **Framework-native**: integrates seamlessly with [Hono](https://hono.dev) on Cloudflare Workers
 - **JWT middleware**: declarative `authGuard(policy)` for route protection
+- **Explicit consumer config**: `authGuardWithConfig()` plus HS512, EdDSA, ES512, and JWKS URL helpers
 - **Role/permission policies**: simple fluent builder (`policy().rolesAny().needAll()`)
 - **Env injection**: automatically wires Cloudflare bindings (`env`) into jwt-kit
 - **Framework-agnostic core**: built directly atop `@chrislyons-dev/flarelette-jwt`
-- **Environment-driven**: Configuration via environment variables — no config files required
+- **Dual configuration modes**: Environment-driven auth with `authGuard()` or explicit consumer configs with `authGuardWithConfig()`
 - **Type-safe**: 100% TypeScript with strict typing — no `any` types
 
 ---
@@ -328,7 +329,7 @@ app.get('/data', authGuard(), async (c) => {
 | `JWT_TTL_SECONDS`, `JWT_LEEWAY`            | Defaults: 900 / 90                             |
 | `JWT_SECRET_NAME` / `JWT_SECRET`           | HS512 secret                                   |
 | `JWT_PRIVATE_JWK_NAME` / `JWT_PRIVATE_JWK` | EdDSA signing key (gateway)                    |
-| `JWT_JWKS_URL_NAME` / `JWT_JWKS_URL`       | EdDSA verification (URL mode)                  |
+| `JWT_JWKS_URL_NAME` / `JWT_JWKS_URL`       | Asymmetric verification via JWKS (EdDSA / ES / RSA) |
 | `setJwksResolver()`                        | For internal Service Bindings (no public JWKS) |
 
 ---

@@ -16,7 +16,7 @@ It adds route-level middleware, context helpers, and environment injection for a
 
 | Layer                              | Responsibility                                                    |
 | ---------------------------------- | ----------------------------------------------------------------- |
-| **@chrislyons-dev/flarelette-jwt** | Low-level JWT signing, verification, key handling (HS512 + EdDSA) |
+| **@chrislyons-dev/flarelette-jwt** | Low-level JWT signing, verification, JWKS, and key handling (HS512 + EdDSA + ES/RSA verification) |
 | **flarelette-hono**                | Middleware, guards, request/response helpers for Hono             |
 | **Your Worker**                    | Application logic, routes, business rules                         |
 
@@ -49,6 +49,7 @@ Everything else (routing, error handling, request/response, middleware chaining)
 - **Framework-native**: designed for Hono's middleware system on Cloudflare Workers
 - **JWT middleware**: declarative `authGuard(policy)` for route protection
 - **Explicit configuration**: `authGuardWithConfig()` for testing and multi-tenant scenarios
+- **Asymmetric consumer support**: explicit `ES512` and JWKS URL verification helpers re-exported from jwt-kit
 - **Role/permission policies**: simple fluent builder (`policy().rolesAny().needAll()`)
 - **Env injection**: automatically wires Cloudflare bindings (`env`) into jwt-kit
 - **Framework-agnostic core**: built directly atop `@chrislyons-dev/flarelette-jwt`
@@ -263,11 +264,15 @@ The traditional `authGuard()` middleware reads JWT configuration from environmen
 **Solution**: Use `authGuardWithConfig()` with explicit configuration objects:
 
 ```typescript
-import { authGuardWithConfig, createHS512Config } from '@chrislyons-dev/flarelette-hono'
+import {
+  authGuardWithConfig,
+  createHS512Config,
+  createJWKSUrlVerifyConfig,
+} from '@chrislyons-dev/flarelette-hono'
 
 // Create explicit JWT configuration
 const config = createHS512Config(
-  'your-base64url-encoded-secret', // Base64url-encoded secret (32+ bytes)
+  'your-base64url-encoded-secret', // Base64url-encoded secret (64+ bytes)
   {
     iss: 'https://auth.example.com',
     aud: 'api.example.com',
@@ -284,6 +289,20 @@ app.get('/protected', authGuardWithConfig(config), async (c) => {
 const adminPolicy = policy().rolesAny('admin').build()
 app.get('/admin', authGuardWithConfig(config, adminPolicy), async (c) => {
   return c.json({ admin: true })
+})
+
+// Explicit JWKS verification for external OIDC / Cloudflare Access consumers
+const oidcConfig = createJWKSUrlVerifyConfig(
+  'https://tenant.auth0.com/.well-known/jwks.json',
+  'RS256',
+  {
+    iss: 'https://tenant.auth0.com/',
+    aud: 'api://my-service',
+  }
+)
+
+app.get('/oidc', authGuardWithConfig(oidcConfig), async (c) => {
+  return c.json({ sub: c.get('auth').sub })
 })
 ```
 
@@ -335,6 +354,13 @@ const res = await app.request('/protected', {
   headers: { Authorization: `Bearer ${token}` },
 })
 ```
+
+Explicit config helpers re-exported by `flarelette-hono`:
+
+- `createHS512Config()` for shared-secret verification
+- `createEdDSAVerifyConfig()` for inline Ed25519 public JWK verification
+- `createES512VerifyConfig()` for inline P-521 public JWK verification
+- `createJWKSUrlVerifyConfig()` for remote JWKS verification with `EdDSA`, `ES*`, or `RS*`
 
 **When to use each approach:**
 
@@ -748,8 +774,8 @@ Error: JWT secret too short: 32 bytes, need >= 64 for HS512 (use 'npx flarelette
 **Choose ONE mode:**
 - ✅ **HS512**: `JWT_SECRET_NAME` or `JWT_SECRET`
 - ✅ **EdDSA**: `JWT_PRIVATE_JWK_NAME` + `JWT_PUBLIC_JWK_NAME`
-- ✅ **RSA (external OIDC)**: `JWT_JWKS_URL`
-- ❌ **HS512 + EdDSA**: Configuration error
+- ✅ **RSA/ES external OIDC**: `JWT_JWKS_URL`
+- ❌ **HS512 + asymmetric verification**: Configuration error
 
 **Error if both configured:**
 ```
@@ -762,7 +788,7 @@ Configuration error: Both HS512 (JWT_SECRET) and asymmetric (JWT_PUBLIC_JWK/JWT_
 - **No detail leakage**: Error messages never expose token structure or validation details
 - **Short-lived tokens**: 5-15 minute TTL recommended
 - **Audience validation**: Prevents token reuse across services
-- **Algorithm whitelisting**: HS512 mode only allows `['HS512']`, EdDSA/RSA mode only allows `['EdDSA', 'RS256', 'RS384', 'RS512']`
+- **Algorithm whitelisting**: HS512 mode only allows `['HS512']`, asymmetric mode only allows `['EdDSA', 'ES256', 'ES384', 'ES512', 'RS256', 'RS384', 'RS512']`
 - **No `alg: none`**: The `none` algorithm is never supported (CVE-2015-2951)
 - **JWKS injection prevention**: JWKS URLs pinned in config, never read from token headers
 

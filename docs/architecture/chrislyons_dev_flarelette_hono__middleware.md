@@ -174,7 +174,7 @@ environment variable dependencies.
 
 **Parameters:**
 
-- `config`: <code>VerifyConfig</code> — - JWT verification configuration (HS512Config or EdDSAVerifyConfig)- `policy`: <code>import("C:/Users/chris/git/flarelette-hono/src/types").Policy</code> — - Optional policy to enforce after authentication
+- `config`: <code>VerifyConfig</code> — - JWT verification configuration from the public flarelette-jwt `VerifyConfig` union (HS512, EdDSA, ES512, or JWKS URL)- `policy`: <code>import("C:/Users/chris/git/flarelette-hono/src/types").Policy</code> — - Optional policy to enforce after authentication
 **Examples:**
 ```typescript
 

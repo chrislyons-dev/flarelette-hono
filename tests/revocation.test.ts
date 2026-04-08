@@ -11,7 +11,7 @@ import { authGuard } from '../src/index.js'
 import { isRevoked, revokeJti } from '../src/revocation.js'
 import type { KvStore } from '../src/revocation.js'
 import type { HonoEnv } from '../src/index.js'
-import { createTestToken } from './fixtures/tokens.js'
+import { createTestToken, createMockToken } from './fixtures/tokens.js'
 import { createMockEnv, createMockKv } from './fixtures/mockEnv.js'
 
 // ─── revokeJti unit tests ────────────────────────────────────────────────────
@@ -133,8 +133,10 @@ describe('authGuard with JWT_JTI_REVOCATION', () => {
 
       app.get('/data', authGuard(), (c) => c.json({ ok: true }))
 
-      // Token without jti — the flarelette-jwt sign() does not auto-generate jti
-      const token = await createTestToken({ sub: 'user-1' }, env)
+      // Token without jti — sign() now auto-generates jti, so use createMockToken
+      // (direct jose signing) to produce a token that intentionally omits it.
+      // Secret must match the mock env's decoded HS512 secret ('a' * 64 bytes).
+      const token = await createMockToken({ sub: 'user-1', iss: env.JWT_ISS, aud: env.JWT_AUD, exp: Math.floor(Date.now() / 1000) + 3600 }, 'a'.repeat(64))
 
       const res = await app.request('/data', { headers: { Authorization: `Bearer ${token}` } }, env)
 
@@ -166,8 +168,10 @@ describe('authGuard with JWT_JTI_REVOCATION', () => {
       const app = new Hono<HonoEnv>()
       app.get('/data', authGuard(), (c) => c.json({ ok: true }))
 
-      // Token without jti
-      const token = await createTestToken({ sub: 'user-1' }, baseEnv)
+      // Token without jti — sign() now auto-generates jti, so use createMockToken
+      // (direct jose signing) to produce a token that intentionally omits it.
+      // Secret must match the mock env's decoded HS512 secret ('a' * 64 bytes).
+      const token = await createMockToken({ sub: 'user-1', iss: baseEnv.JWT_ISS, aud: baseEnv.JWT_AUD, exp: Math.floor(Date.now() / 1000) + 3600 }, 'a'.repeat(64))
 
       const res = await app.request('/data', { headers: { Authorization: `Bearer ${token}` } }, env)
 

@@ -211,7 +211,7 @@ export function authGuard<T = Record<string, never>>(
  * This approach is ideal for testing, multi-tenant scenarios, or when you want to avoid
  * environment variable dependencies.
  *
- * @param config - JWT verification configuration (HS512Config or EdDSAVerifyConfig)
+ * @param config - JWT verification configuration from flarelette-jwt's public VerifyConfig union
  * @param policy - Optional policy to enforce after authentication
  * @returns Hono middleware handler
  *

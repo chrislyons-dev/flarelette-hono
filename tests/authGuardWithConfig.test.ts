@@ -5,11 +5,22 @@
  * without environment variables or global state.
  */
 
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { Hono } from 'hono'
-import { authGuardWithConfig, createHS512Config, policy } from '../src/index.js'
-import type { HonoEnv, HS512Config } from '../src/index.js'
-import { SignJWT } from 'jose'
+import {
+  authGuardWithConfig,
+  createES512VerifyConfig,
+  createHS512Config,
+  createJWKSUrlVerifyConfig,
+  policy,
+} from '../src/index.js'
+import type {
+  ES512VerifyConfig,
+  HonoEnv,
+  HS512Config,
+  JWKSUrlVerifyConfig,
+} from '../src/index.js'
+import { exportJWK, generateKeyPair, SignJWT } from 'jose'
 
 describe('authGuardWithConfig middleware', () => {
   let app: Hono<HonoEnv>
@@ -22,6 +33,7 @@ describe('authGuardWithConfig middleware', () => {
   const audience = 'api.test.example.com'
 
   beforeEach(() => {
+    vi.restoreAllMocks()
     app = new Hono<HonoEnv>()
     config = createHS512Config(secret, {
       iss: issuer,
@@ -457,6 +469,81 @@ describe('authGuardWithConfig middleware', () => {
         headers: { Authorization: `Bearer ${token1}` },
       })
       expect(res4.status).toBe(401)
+    })
+  })
+
+  describe('asymmetric explicit consumer configs', () => {
+    it('should authenticate valid ES512 token with explicit config', async () => {
+      const { privateKey, publicKey } = await generateKeyPair('ES512', { extractable: true })
+      const publicJwk = { ...(await exportJWK(publicKey)), alg: 'ES512' }
+      const es512Config: ES512VerifyConfig = createES512VerifyConfig(publicJwk, {
+        iss: issuer,
+        aud: audience,
+      })
+
+      app.get('/test', authGuardWithConfig(es512Config), (c) => {
+        const auth = c.get('auth')
+        return c.json({ sub: auth.sub })
+      })
+
+      const token = await new SignJWT({ sub: 'es512-user' })
+        .setProtectedHeader({ alg: 'ES512', kid: 'es512-key' })
+        .setIssuer(issuer)
+        .setAudience(audience)
+        .setIssuedAt()
+        .setExpirationTime('1h')
+        .sign(privateKey)
+
+      const res = await app.request('/test', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ sub: 'es512-user' })
+    })
+
+    it('should authenticate valid RS256 token with JWKS URL config', async () => {
+      const { privateKey, publicKey } = await generateKeyPair('RS256')
+      const publicJwk = await exportJWK(publicKey)
+      const kidPublicJwk = { ...publicJwk, kid: 'rsa-key-1', alg: 'RS256', use: 'sig' }
+      const jwksConfig: JWKSUrlVerifyConfig = createJWKSUrlVerifyConfig(
+        'https://issuer.example/.well-known/jwks.json',
+        'RS256',
+        {
+          iss: issuer,
+          aud: audience,
+        }
+      )
+
+      globalThis.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ keys: [kidPublicJwk] }),
+      }) as typeof fetch
+
+      app.get('/test', authGuardWithConfig(jwksConfig), (c) => {
+        const auth = c.get('auth')
+        return c.json({ sub: auth.sub })
+      })
+
+      const token = await new SignJWT({ sub: 'rsa-user' })
+        .setProtectedHeader({ alg: 'RS256', kid: 'rsa-key-1' })
+        .setIssuer(issuer)
+        .setAudience(audience)
+        .setIssuedAt()
+        .setExpirationTime('1h')
+        .sign(privateKey)
+
+      const res = await app.request('/test', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ sub: 'rsa-user' })
     })
   })
 })

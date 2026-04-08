@@ -5,10 +5,11 @@
  * Target: 95%+ coverage.
  */
 
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { Hono } from 'hono'
 import { authGuard, policy } from '../src/index.js'
 import type { HonoEnv } from '../src/index.js'
+import { exportJWK, generateKeyPair, SignJWT } from 'jose'
 import {
   createTestToken,
   createTokenWithRoles,
@@ -25,6 +26,7 @@ describe('authGuard middleware', () => {
   let env: HonoEnv['Bindings']
 
   beforeEach(() => {
+    vi.restoreAllMocks()
     app = new Hono<HonoEnv>()
     env = createMockEnv()
   })
@@ -210,6 +212,49 @@ describe('authGuard middleware', () => {
         error: 'unauthorized',
         message: 'Invalid or expired token',
       })
+    })
+
+    it('should authenticate valid RS256 token via JWT_JWKS_URL', async () => {
+      const { privateKey, publicKey } = await generateKeyPair('RS256')
+      const publicJwk = await exportJWK(publicKey)
+      const kidPublicJwk = { ...publicJwk, kid: 'rsa-key-1', alg: 'RS256', use: 'sig' }
+
+      env = createMockEnv({
+        JWT_SECRET: undefined,
+        JWT_JWKS_URL: 'https://issuer.example/.well-known/jwks.json',
+      })
+
+      globalThis.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ keys: [kidPublicJwk] }),
+      }) as typeof fetch
+
+      app.get('/test', authGuard(), (c) => {
+        const auth = c.get('auth')
+        return c.json({ sub: auth.sub })
+      })
+
+      const token = await new SignJWT({ sub: 'rsa-user' })
+        .setProtectedHeader({ alg: 'RS256', kid: 'rsa-key-1' })
+        .setIssuer(env.JWT_ISS as string)
+        .setAudience(env.JWT_AUD as string)
+        .setIssuedAt()
+        .setExpirationTime('1h')
+        .sign(privateKey)
+
+      const res = await app.request(
+        '/test',
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+        env
+      )
+
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ sub: 'rsa-user' })
     })
 
     it('should reject token with wrong issuer', async () => {
